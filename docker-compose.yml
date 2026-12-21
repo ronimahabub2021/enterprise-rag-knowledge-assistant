@@ -1,0 +1,9 @@
+services:
+  rag-assistant:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: sqlite:////data/rag_assistant.db
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-dev-admin-key-change-me}
+    volumes: ["rag-data:/data"]
+volumes: {rag-data: {}}
