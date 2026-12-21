@@ -1,0 +1,12 @@
+flowchart LR
+    U[User / Admin UI] -->|upload PDF TXT MD| API[FastAPI]
+    U -->|question| API
+    API -->|X-API-Key admin auth| AUTH[Admin guard]
+    API --> EXTRACT[Text extraction pypdf]
+    EXTRACT --> CHUNK[Chunking 180 words, 40 overlap]
+    CHUNK --> STORE[(SQLite / PostgreSQL<br/>documents, chunks, vectors, history)]
+    CHUNK --> VEC[TF-IDF vector store<br/>numpy cosine search]
+    API -->|retrieve top-k| VEC
+    VEC -->|score >= threshold| ANS[Answer: extractive or<br/>optional Gemini/OpenAI]
+    VEC -->|score < threshold| REF[Refusal, no citations]
+    ANS --> CITE[Answer + citations<br/>document, page, chunk, score]
