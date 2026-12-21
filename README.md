@@ -6,6 +6,8 @@ contain the answer it says so instead of inventing one.
 
 > Demo documents are fictional **DEMO / SAMPLE data**, labelled in the UI and API.
 
+**Live Demo:** https://enterprise-rag-knowledge-assistant-qxzh.onrender.com (Render free tier — first load may take ~50s to wake)
+ 
 ## Problem → Solution → Result
 
 **Problem:** Teams bury answers in policy PDFs and handbooks; staff waste time
