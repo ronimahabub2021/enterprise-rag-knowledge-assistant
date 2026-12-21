@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise RAG Knowledge Assistant</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;background:#0f172a;color:#e2e8f0}
+.card{background:#1e293b;border-radius:12px;padding:1.2rem;margin:1rem 0}
+input,textarea,button{padding:.6rem;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0}
+button{background:#2563eb;border:0;cursor:pointer;font-weight:600}
+.cite{background:#0f172a;border-left:3px solid #38bdf8;padding:.6rem;margin:.5rem 0;font-size:.9rem}
+small{color:#94a3b8}.row{display:flex;gap:.5rem;flex-wrap:wrap}
+</style></head><body>
+<h1>🧠 Enterprise RAG Knowledge Assistant</h1>
+<p><small>Answers <b>only</b> from uploaded documents, with citations. If the documents don't contain the answer, it says so — it never invents facts. Demo documents are fictional SAMPLE data.</small></p>
+
+<div class="card"><h3>Admin</h3>
+<div class="row"><input id="key" placeholder="X-API-Key (dev default: dev-admin-key-change-me)" size="42">
+<button onclick="seed()">Seed demo documents</button></div>
+<div class="row" style="margin-top:.6rem"><input type="file" id="file" accept=".pdf,.txt,.md">
+<button onclick="upload()">Upload document</button></div>
+<p id="adminMsg"><small></small></p><div id="docs"></div></div>
+
+<div class="card"><h3>Ask the documents</h3>
+<div class="row"><input id="q" placeholder="e.g. What is the delivery charge inside Dhaka?" size="55">
+<button onclick="ask()">Ask</button></div>
+<div id="answer" style="margin-top:1rem"></div><div id="cites"></div></div>
+
+<script>
+let session=null; const H=()=>({'X-API-Key':document.getElementById('key').value||'dev-admin-key-change-me'});
+async function seed(){let r=await fetch('/api/v1/demo/seed',{method:'POST',headers:H()});
+ document.getElementById('adminMsg').textContent=JSON.stringify(await r.json());loadDocs();}
+async function upload(){let f=document.getElementById('file').files[0];if(!f)return;
+ let fd=new FormData();fd.append('file',f);
+ let r=await fetch('/api/v1/documents/upload',{method:'POST',headers:H(),body:fd});
+ document.getElementById('adminMsg').textContent=JSON.stringify(await r.json());loadDocs();}
+async function loadDocs(){let d=await(await fetch('/api/v1/documents')).json();
+ document.getElementById('docs').innerHTML='<small>Documents: '+d.map(x=>x.filename+(x.is_demo?' (DEMO)':'')+' · '+x.chunks+' chunks').join(' | ')+'</small>';}
+async function ask(){let q=document.getElementById('q').value;
+ let r=await fetch('/api/v1/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({question:q,session_id:session})});let d=await r.json();session=d.session_id;
+ document.getElementById('answer').innerHTML='<b>Answer</b> <small>('+d.answer_mode+')</small><p>'+d.answer+'</p>';
+ document.getElementById('cites').innerHTML=d.citations.map((c,i)=>
+  `<div class="cite">[${i+1}] <b>${c.document}</b> · page ${c.page} · chunk ${c.chunk_id} · score ${c.score}<br><small>${c.snippet}…</small></div>`).join('');}
+loadDocs();
+</script></body></html>
