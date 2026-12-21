@@ -1,0 +1,21 @@
+# Render Blueprint — Enterprise RAG Knowledge Assistant (free tier)
+# Repo root-e ei file rekhe Render dashboard theke Blueprint deploy koro.
+services:
+  - type: web
+    name: enterprise-rag-knowledge-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: ADMIN_API_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:///./rag.db
+      - key: GEMINI_API_KEY
+        sync: false  # optional, dashboard-e bosao, na dileo cholbe
+      - key: OPENAI_API_KEY
+        sync: false  # optional, dashboard-e bosao, na dileo cholbe
