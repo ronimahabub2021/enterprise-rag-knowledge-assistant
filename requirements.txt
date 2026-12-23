@@ -7,3 +7,4 @@ pypdf>=4.0
 scikit-learn>=1.5
 numpy>=1.26
 httpx>=0.27
+model2vec>=0.13
