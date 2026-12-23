@@ -1,5 +1,6 @@
 import io
 import json
+import logging
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -18,6 +19,7 @@ from .seed_data import DEMO_DOCS
 
 Base.metadata.create_all(bind=engine)
 store = HybridVectorStore()
+log = logging.getLogger("rag.startup")
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 
@@ -25,6 +27,17 @@ STATIC = Path(__file__).resolve().parent.parent / "static"
 async def lifespan(_app):
     db = SessionLocal()
     try:
+        # Seed the labelled DEMO corpus into an empty DB so the public demo
+        # is usable (and hybrid embeddings activate) with no admin action.
+        # Failure here must never crash-loop the service: log and continue
+        # with whatever index rebuild manages (TF-IDF fallback included).
+        try:
+            seeded = auto_seed_if_empty(db)
+            if seeded:
+                log.info("Auto-seeded DEMO documents: %s", ", ".join(seeded))
+        except Exception:
+            log.exception("DEMO auto-seed failed; starting without it")
+            db.rollback()
         store.rebuild(db)
     finally:
         db.close()
@@ -42,7 +55,7 @@ def require_admin(x_api_key: str = Header(default="")):
 
 
 # ---------- helpers ----------
-def _ingest(db, filename, content_type, pages, is_demo=0):
+def _ingest(db, filename, content_type, pages, is_demo=0, rebuild=True):
     chunks = chunk_pages(pages)
     if not chunks:
         raise HTTPException(422, "No extractable text found in document")
@@ -54,8 +67,37 @@ def _ingest(db, filename, content_type, pages, is_demo=0):
         db.add(Chunk(document_id=doc.id, page=c["page"],
                      position=c["position"], text=c["text"]))
     db.commit()
-    store.rebuild(db)
+    if rebuild:
+        store.rebuild(db)
     return doc, len(chunks)
+
+
+def seed_demo_docs(db):
+    """Seed any missing DEMO documents (idempotent by filename)."""
+    created = []
+    for filename, text in DEMO_DOCS:
+        if db.query(Document).filter_by(filename=filename).first():
+            continue
+        _ingest(db, filename, "text/plain", [(1, text)], is_demo=1,
+                rebuild=False)
+        created.append(filename)
+    if created:
+        store.rebuild(db)
+    return created
+
+
+def auto_seed_if_empty(db, enabled=None):
+    """Startup auto-seed: only into a completely empty documents table.
+
+    Never seeds over/into an existing corpus and never deletes anything,
+    so restarts are idempotent. Returns the filenames seeded ([] if the
+    DB was non-empty or DEMO_SEED=off).
+    """
+    if enabled is None:
+        enabled = config.demo_seed_enabled()
+    if not enabled or db.query(Document).count() > 0:
+        return []
+    return seed_demo_docs(db)
 
 
 def _doc_out(db, doc):
@@ -84,6 +126,9 @@ def health(db: Session = Depends(get_db)):
             "chunks_indexed": store.size,
             "retrieval_mode": store.mode,
             "embeddings": store.embedder.status(),
+            "demo_seed": "auto (seed DEMO docs when DB empty)"
+                         if config.demo_seed_enabled() else "off",
+            "demo_documents": db.query(Document).filter_by(is_demo=1).count(),
             "llm_mode": "gemini" if config.GEMINI_API_KEY else
                         "openai" if config.OPENAI_API_KEY else "extractive"}
 
@@ -139,12 +184,7 @@ def delete_document(doc_id: int, db: Session = Depends(get_db)):
 
 @app.post("/api/v1/demo/seed", dependencies=[Depends(require_admin)])
 def seed_demo(db: Session = Depends(get_db)):
-    created = []
-    for filename, text in DEMO_DOCS:
-        if db.query(Document).filter_by(filename=filename).first():
-            continue
-        doc, _ = _ingest(db, filename, "text/plain", [(1, text)], is_demo=1)
-        created.append(filename)
+    created = seed_demo_docs(db)
     return {"seeded": created, "note": "DEMO/SAMPLE data — fictional, for demonstration only"}
 
 

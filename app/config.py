@@ -25,3 +25,15 @@ TOP_K = int(os.getenv("TOP_K", "4"))
 CHUNK_WORDS = int(os.getenv("CHUNK_WORDS", "180"))
 CHUNK_OVERLAP_WORDS = int(os.getenv("CHUNK_OVERLAP_WORDS", "40"))
 REFUSAL = "I don't have that information in the uploaded documents."
+
+
+def demo_seed_enabled() -> bool:
+    """Auto-seed the labelled DEMO corpus on startup when the DB is empty.
+
+    Default ON (auto) so the public demo works out of the box with no env
+    setup; set DEMO_SEED=off to disable. Read dynamically so tests and
+    deployments can toggle it without code changes. Seeding only ever
+    happens into an empty documents table — never over a real corpus.
+    """
+    return os.getenv("DEMO_SEED", "auto").strip().lower() not in {
+        "off", "false", "0", "no", "none"}
