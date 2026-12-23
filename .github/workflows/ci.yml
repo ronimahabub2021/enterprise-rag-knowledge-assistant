@@ -3,6 +3,12 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    # CI runs TF-IDF mode: downloading the ~30 MB embedding model on every
+    # run would be slow/flaky. The embedding path is covered by unit tests
+    # with a fake embedder (tests/test_embeddings.py); hybrid numbers in
+    # docs/evaluation.md are measured locally with EMBEDDINGS=auto.
+    env:
+      EMBEDDINGS: "off"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
