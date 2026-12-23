@@ -1,13 +1,12 @@
 # Enterprise RAG Knowledge Assistant
 
 Document Q&A that answers **only from retrieved evidence** — every answer carries
-source citations (document, page, chunk, score), and when the documents don't
-contain the answer it says so instead of inventing one.
+source citations (document, page, chunk, score), and below the relevance
+threshold it refuses instead of inventing an answer (near-miss questions that
+share vocabulary with a document are a measured weak spot — see Evaluation).
 
 > Demo documents are fictional **DEMO / SAMPLE data**, labelled in the UI and API.
 
-**Live Demo:** https://enterprise-rag-knowledge-assistant-qxzh.onrender.com (Render free tier — first load may take ~50s to wake)
- 
 ## Problem → Solution → Result
 
 **Problem:** Teams bury answers in policy PDFs and handbooks; staff waste time
@@ -19,9 +18,11 @@ answer with citations, or an honest refusal below the relevance threshold.
 Optional Gemini/OpenAI generation when a key is provided; extractive answers
 otherwise, so it runs free and offline.
 
-**Result (measured):** 9/9 pytest tests pass; evaluation on the seeded demo set:
-citation-hit rate **8/8**, refusal correctness **2/2**
-([docs/evaluation.md](docs/evaluation.md) — small demo set, scope stated honestly).
+**Result (measured 2026-12-24):** 9/9 pytest tests pass; 40-question evaluation
+on the seeded demo corpus: direct citation-hit **22/24**, paraphrase
+citation-hit **2/8**, correct refusal **2/8** — the paraphrase and near-miss
+refusal numbers are the honest TF-IDF limits, analysed in
+[docs/evaluation.md](docs/evaluation.md).
 
 ## Architecture
 
@@ -85,12 +86,28 @@ FastAPI + SQLAlchemy (SQLite default, Postgres-ready) · scikit-learn TF-IDF +
 numpy cosine vector search (zero-cost, offline, no key) · pypdf extraction ·
 static HTML/JS UI · Docker + GitHub Actions CI (pytest + eval).
 
+## Evaluation (measured 2026-12-24)
+
+`python eval/run_eval.py` — 40 questions over the 3 seeded DEMO/SAMPLE
+documents, extractive mode, no LLM key. Full method and failure analysis:
+[docs/evaluation.md](docs/evaluation.md).
+
+| Category | Result |
+|---|---|
+| Direct citation-hit | 22/24 = 91.7% |
+| Paraphrase citation-hit | 2/8 = 25.0% |
+| Correct refusal (unanswerable, incl. near-miss) | 2/8 = 25.0% |
+| Retrieval hit top-1 / top-k (answerable) | 27/32 = 84.4% |
+| Answer grounding (answerable) | 24/32 = 75.0% |
+| False refusals | 1/32 |
+
 ## Limitations (honest)
 
-- **TF-IDF is lexical, not semantic.** Questions using synonyms absent from the
-  documents can miss. The `TfidfVectorStore` interface (`rebuild/search/size`)
-  is the swap point for ChromaDB/Qdrant + sentence embeddings — not claimed as
-  implemented.
+- **TF-IDF is lexical, not semantic** (measured: paraphrase citation-hit
+  2/8, near-miss refusal 2/8 — retrieval scores of answerable paraphrases
+  and unanswerable near-misses overlap, so threshold tuning cannot separate
+  them). The `TfidfVectorStore` interface (`rebuild/search/size`) is the swap
+  point for ChromaDB/Qdrant + sentence embeddings — not claimed as implemented.
 - Index refits on each upload/delete: fine for hundreds of documents, not millions.
 - Extractive answers quote source sentences; fluent synthesis needs an LLM key.
 - No user accounts/RBAC beyond the admin API key; add real auth before exposing
@@ -100,8 +117,9 @@ static HTML/JS UI · Docker + GitHub Actions CI (pytest + eval).
 
 ## Roadmap
 
-Semantic embeddings (Chroma/Qdrant) · reranking · per-user collections ·
-streaming answers · larger evaluation set with paraphrased questions.
+Semantic embeddings (Chroma/Qdrant) · reranking / answer verification for
+near-miss refusal · per-user collections · streaming answers · evaluation on
+a larger, messier corpus.
 
 Demo video: script ready, recording **PENDING** ([docs/demo-script.md](docs/demo-script.md)).
 
