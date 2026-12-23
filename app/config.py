@@ -8,7 +8,19 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 MAX_UPLOAD_MB = float(os.getenv("MAX_UPLOAD_MB", "10"))
-RETRIEVAL_THRESHOLD = float(os.getenv("RETRIEVAL_THRESHOLD", "0.08"))
+# Semantic embeddings: auto | on | off (off = TF-IDF-only fallback).
+EMBEDDINGS = os.getenv("EMBEDDINGS", "auto")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "minishlab/potion-base-8M")
+# Hybrid fusion weight for the embedding score (TF-IDF gets the rest).
+HYBRID_EMBEDDING_WEIGHT = float(os.getenv("HYBRID_EMBEDDING_WEIGHT", "0.7"))
+# Relevance threshold depends on the score scale of the active mode, so it
+# defaults per mode (calibrated on eval/questions.json — see
+# docs/evaluation.md; near-miss scores overlap answerable ones, so this is a
+# trade-off, not a separator). RETRIEVAL_THRESHOLD overrides both.
+TFIDF_THRESHOLD = 0.08
+HYBRID_THRESHOLD = 0.22
+_threshold_override = os.getenv("RETRIEVAL_THRESHOLD")
+RETRIEVAL_THRESHOLD = float(_threshold_override) if _threshold_override else None
 TOP_K = int(os.getenv("TOP_K", "4"))
 CHUNK_WORDS = int(os.getenv("CHUNK_WORDS", "180"))
 CHUNK_OVERLAP_WORDS = int(os.getenv("CHUNK_OVERLAP_WORDS", "40"))

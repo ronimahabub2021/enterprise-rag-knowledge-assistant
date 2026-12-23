@@ -13,11 +13,11 @@ from . import config, llm
 from .chunking import chunk_pages
 from .database import Base, SessionLocal, engine, get_db
 from .models import Chunk, Document, Message
-from .retrieval import TfidfVectorStore, relevant_sentences
+from .retrieval import HybridVectorStore
 from .seed_data import DEMO_DOCS
 
 Base.metadata.create_all(bind=engine)
-store = TfidfVectorStore()
+store = HybridVectorStore()
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 
@@ -82,6 +82,8 @@ class ChatIn(BaseModel):
 def health(db: Session = Depends(get_db)):
     return {"status": "ok", "documents": db.query(Document).count(),
             "chunks_indexed": store.size,
+            "retrieval_mode": store.mode,
+            "embeddings": store.embedder.status(),
             "llm_mode": "gemini" if config.GEMINI_API_KEY else
                         "openai" if config.OPENAI_API_KEY else "extractive"}
 
@@ -150,7 +152,11 @@ def seed_demo(db: Session = Depends(get_db)):
 def chat(payload: ChatIn, db: Session = Depends(get_db)):
     session_id = payload.session_id or uuid.uuid4().hex[:16]
     hits = store.search(payload.question, top_k=payload.top_k)
-    hits = [(cid, s) for cid, s in hits if s >= config.RETRIEVAL_THRESHOLD]
+    hits = [(cid, s) for cid, s in hits if s >= store.threshold]
+    if hits and store.hybrid_active:
+        # Hybrid scores compress upward; also drop citations far below the
+        # best hit so answers are not padded with weakly related chunks.
+        hits = [(cid, s) for cid, s in hits if s >= 0.6 * hits[0][1]]
     citations, sources = [], []
     for cid, score in hits:
         chunk = db.get(Chunk, cid)
@@ -171,7 +177,8 @@ def chat(payload: ChatIn, db: Session = Depends(get_db)):
         else:
             parts = []
             for i, src in enumerate(sources[:3]):
-                for sentence in relevant_sentences(src, payload.question, 2):
+                for sentence in store.pick_sentences(src, payload.question,
+                                         3 if store.hybrid_active else 2):
                     parts.append(f"{sentence} [{i + 1}]")
             answer = " ".join(parts) if parts else config.REFUSAL
             if answer == config.REFUSAL:
@@ -198,5 +205,6 @@ def stats(db: Session = Depends(get_db)):
             "demo_documents": db.query(Document).filter_by(is_demo=1).count(),
             "chunks": db.query(Chunk).count(), "chunks_indexed": store.size,
             "messages": db.query(Message).count(),
-            "retrieval": "tfidf-cosine (local, no API key required)",
-            "threshold": config.RETRIEVAL_THRESHOLD}
+            "retrieval": store.mode + " (local, no API key required)",
+            "embeddings": store.embedder.status(),
+            "threshold": store.threshold}
