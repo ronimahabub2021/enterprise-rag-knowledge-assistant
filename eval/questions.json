@@ -1,1 +1,266 @@
-[{"answerable":true,"expect_doc":"DemoShop","expect_in_answer":"60","question":"What is the delivery charge inside Dhaka?"},{"answerable":true,"expect_doc":"DemoShop","expect_in_answer":"4","question":"How many working days for delivery outside Dhaka?"},{"answerable":true,"expect_doc":"DemoShop","expect_in_answer":"7","question":"Within how many days can I return an unused product?"},{"answerable":true,"expect_doc":"DemoShop","expect_in_answer":"1 year","question":"How long is the warranty on electronic products?"},{"answerable":true,"expect_doc":"AI-Masterclass","expect_in_answer":"21","question":"How many days and hours is the AI Masterclass course?"},{"answerable":true,"expect_doc":"AI-Masterclass","expect_in_answer":"n8n","question":"Does the course teach n8n automation?"},{"answerable":true,"expect_doc":"Company-Handbook","expect_in_answer":"20","question":"How many days of annual leave do employees get?"},{"answerable":true,"expect_doc":"Company-Handbook","expect_in_answer":"9 AM","question":"What are the working hours and which days?"},{"answerable":false,"question":"What is the current price of Bitcoin in USD?"},{"answerable":false,"question":"Who won the football World Cup final and what was the score?"}]
+[
+  {
+    "question": "What is the delivery charge inside Dhaka?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "60"
+  },
+  {
+    "question": "What is the delivery charge outside Dhaka?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "120"
+  },
+  {
+    "question": "How many working days for delivery outside Dhaka?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "4 working days"
+  },
+  {
+    "question": "How fast is delivery inside Dhaka?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "2 working days"
+  },
+  {
+    "question": "Within how many days can I return an unused product?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "7 days"
+  },
+  {
+    "question": "How long is the warranty on electronic products?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "1 year"
+  },
+  {
+    "question": "Is cash on delivery available?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "Cash on delivery"
+  },
+  {
+    "question": "When do I get free delivery?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "2000"
+  },
+  {
+    "question": "How are refunds processed after a return?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "5 working days"
+  },
+  {
+    "question": "What happens if I receive a damaged product?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "48 hours"
+  },
+  {
+    "question": "Can I cancel an order before it is shipped?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "cancelled free of charge"
+  },
+  {
+    "question": "Does the warranty cover water damage?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "does not cover"
+  },
+  {
+    "question": "How many days and hours is the AI Masterclass course?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "AI-Masterclass",
+    "expect_in_answer": "21 hours"
+  },
+  {
+    "question": "Does the course teach n8n automation?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "AI-Masterclass",
+    "expect_in_answer": "n8n"
+  },
+  {
+    "question": "Is coding experience required for the course?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "AI-Masterclass",
+    "expect_in_answer": "no coding experience"
+  },
+  {
+    "question": "When are the classes held?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "AI-Masterclass",
+    "expect_in_answer": "evening"
+  },
+  {
+    "question": "Do students receive a certificate?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "AI-Masterclass",
+    "expect_in_answer": "certificate"
+  },
+  {
+    "question": "Which AI tools are covered in the course?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "AI-Masterclass",
+    "expect_in_answer": "ChatGPT"
+  },
+  {
+    "question": "How many days of annual leave do employees get?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "20"
+  },
+  {
+    "question": "What are the working hours and which days?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "9 AM"
+  },
+  {
+    "question": "How many days per week can employees work from home?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "two days"
+  },
+  {
+    "question": "How long is the probation period?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "three months"
+  },
+  {
+    "question": "Where must passwords be stored?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "password manager"
+  },
+  {
+    "question": "What must new employees enable on company accounts?",
+    "category": "direct",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "two-factor authentication"
+  },
+  {
+    "question": "How much do I pay for shipping to my home in the capital?",
+    "category": "paraphrase",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "60"
+  },
+  {
+    "question": "My item arrived broken, will you swap it for a new one?",
+    "category": "paraphrase",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "replaced free"
+  },
+  {
+    "question": "I changed my mind before dispatch, can I stop the order without paying?",
+    "category": "paraphrase",
+    "answerable": true,
+    "expect_doc": "DemoShop",
+    "expect_in_answer": "cancelled free"
+  },
+  {
+    "question": "Do I need programming skills to join the training?",
+    "category": "paraphrase",
+    "answerable": true,
+    "expect_doc": "AI-Masterclass",
+    "expect_in_answer": "no coding"
+  },
+  {
+    "question": "Will I get recordings after the lessons?",
+    "category": "paraphrase",
+    "answerable": true,
+    "expect_doc": "AI-Masterclass",
+    "expect_in_answer": "recordings"
+  },
+  {
+    "question": "How much holiday time do staff get each year?",
+    "category": "paraphrase",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "20"
+  },
+  {
+    "question": "Can staff work remotely some days each week?",
+    "category": "paraphrase",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "work from home"
+  },
+  {
+    "question": "What should I do if I am ill and cannot come to work?",
+    "category": "paraphrase",
+    "answerable": true,
+    "expect_doc": "Company-Handbook",
+    "expect_in_answer": "Sick leave"
+  },
+  {
+    "question": "What is the current price of Bitcoin in USD?",
+    "category": "unanswerable",
+    "answerable": false
+  },
+  {
+    "question": "Who won the football World Cup final and what was the score?",
+    "category": "unanswerable",
+    "answerable": false
+  },
+  {
+    "question": "How much is the course fee in taka?",
+    "category": "unanswerable",
+    "answerable": false
+  },
+  {
+    "question": "What is the salary of a new employee at the company?",
+    "category": "unanswerable",
+    "answerable": false
+  },
+  {
+    "question": "How many days of sick leave do employees get per year?",
+    "category": "unanswerable",
+    "answerable": false
+  },
+  {
+    "question": "What is DemoShop's office address and phone number?",
+    "category": "unanswerable",
+    "answerable": false
+  },
+  {
+    "question": "Does DemoShop deliver to India?",
+    "category": "unanswerable",
+    "answerable": false
+  },
+  {
+    "question": "Who is the chief executive officer of the company?",
+    "category": "unanswerable",
+    "answerable": false
+  }
+]
