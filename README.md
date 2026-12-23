@@ -7,6 +7,9 @@ a document whose fact it does not contain are a measured weak spot — see
 Evaluation).
 
 > Demo documents are fictional **DEMO / SAMPLE data**, labelled in the UI and API.
+> On startup, an empty database is auto-seeded with those 3 DEMO documents
+> (so the public live demo answers immediately and hybrid embeddings activate);
+> a non-empty corpus is never touched. Disable with `DEMO_SEED=off`.
 
 ## Problem → Solution → Result
 
@@ -21,7 +24,7 @@ load) falls back to TF-IDF-only. Optional Gemini/OpenAI generation when a key
 is provided; extractive answers otherwise, so it runs free and offline after
 a one-time ~30 MB embedding-model download.
 
-**Result (measured 2026-12-24):** 13/13 pytest tests pass; 40-question
+**Result (measured 2026-12-24):** 17/17 pytest tests pass; 40-question
 evaluation on the seeded demo corpus, hybrid vs TF-IDF-only: direct
 citation-hit **24/24** (was 22/24), paraphrase citation-hit **7/8** (was
 2/8), correct refusal **3/8** (was 2/8 — near-miss refusal remains the honest
@@ -53,7 +56,7 @@ Source: [docs/architecture/architecture.mmd](docs/architecture/architecture.mmd)
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
-# open http://localhost:8000  → Seed demo documents → ask a question
+# open http://localhost:8000  → DEMO docs auto-seed on first start → ask a question
 ```
 
 Docker: `docker compose up --build` → http://localhost:8000
@@ -87,7 +90,8 @@ See [.env.example](.env.example). Key ones: `ADMIN_API_KEY` (dev default
 `dev-admin-key-change-me` — **change in production**), `DATABASE_URL`
 (SQLite default, PostgreSQL-ready via SQLAlchemy), `EMBEDDINGS`
 (`auto`|`on`|`off`), `EMBEDDING_MODEL` (default `minishlab/potion-base-8M`),
-optional `GEMINI_API_KEY` / `OPENAI_API_KEY`, `MAX_UPLOAD_MB`,
+`DEMO_SEED` (`auto` default = seed DEMO docs when the DB is empty; `off`
+disables), optional `GEMINI_API_KEY` / `OPENAI_API_KEY`, `MAX_UPLOAD_MB`,
 `RETRIEVAL_THRESHOLD` (unset = per-mode default: hybrid 0.22, TF-IDF 0.08).
 
 ## Tech stack & why
