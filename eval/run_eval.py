@@ -11,11 +11,15 @@ course fee). Metrics (measured, never estimated):
 - correct-refusal rate: unanswerable questions refused with zero citations.
 - false refusals: answerable questions wrongly refused.
 
-Retrieval is TF-IDF (lexical, not semantic embeddings), so paraphrases that
-share few terms with the documents are expected to be the weak spot — they
-are reported separately, not hidden in the average.
+Retrieval mode follows EMBEDDINGS (auto = hybrid TF-IDF + static embeddings
+if the model loads; off = TF-IDF-only baseline). The active mode is printed
+from /health so results are never attributed to the wrong pipeline.
+Paraphrases and near-miss refusals are reported separately, not hidden in
+the average.
 
-Run: python eval/run_eval.py   (extractive mode; no LLM API key needed)
+Run: python eval/run_eval.py [questions.json]   (extractive; no LLM key)
+     EMBEDDINGS=off python eval/run_eval.py     (TF-IDF baseline)
+     python eval/run_eval.py eval/questions_heldout.json
 """
 import json
 import os
@@ -37,7 +41,11 @@ from app.main import app  # noqa: E402
 
 client = TestClient(app)
 client.post("/api/v1/demo/seed", headers={"X-API-Key": "eval-key"})
-questions = json.loads((Path(__file__).parent / "questions.json").read_text())
+health = client.get("/health").json()
+print(f"Retrieval mode: {health['retrieval_mode']}")
+qpath = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "questions.json"
+print(f"Question set: {qpath}")
+questions = json.loads(qpath.read_text())
 
 cat = defaultdict(lambda: [0, 0])  # category -> [passed, total]
 top1 = topk = grounded = hits = answerable = 0
